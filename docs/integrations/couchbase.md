@@ -50,10 +50,11 @@ issues.
         from google.adk.tools.mcp_tool import McpToolset
         from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
         from mcp import StdioServerParameters
+        import os
 
-        CB_CONNECTION_STRING = "couchbase://localhost"
-        CB_USERNAME = "Administrator"
-        CB_PASSWORD = "password"
+        CB_CONNECTION_STRING = os.environ.get("CB_CONNECTION_STRING", "couchbase://localhost")
+        CB_USERNAME = os.environ.get("CB_USERNAME", "Administrator")
+        CB_PASSWORD = os.environ["CB_PASSWORD"]
 
         root_agent = Agent(
             model="gemini-flash-latest",
@@ -86,9 +87,9 @@ issues.
         ```typescript
         import { LlmAgent, MCPToolset } from "@google/adk";
 
-        const CB_CONNECTION_STRING = "couchbase://localhost";
-        const CB_USERNAME = "Administrator";
-        const CB_PASSWORD = "password";
+        const CB_CONNECTION_STRING = process.env.CB_CONNECTION_STRING ?? "couchbase://localhost";
+        const CB_USERNAME = process.env.CB_USERNAME ?? "Administrator";
+        const CB_PASSWORD = process.env.CB_PASSWORD!;
 
         const rootAgent = new LlmAgent({
             model: "gemini-flash-latest",

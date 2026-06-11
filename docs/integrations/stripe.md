@@ -45,8 +45,9 @@ operations.
         from google.adk.tools.mcp_tool import McpToolset
         from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
         from mcp import StdioServerParameters
+        import os
 
-        STRIPE_SECRET_KEY = "YOUR_STRIPE_SECRET_KEY"
+        STRIPE_SECRET_KEY = os.environ["STRIPE_SECRET_KEY"]
 
         root_agent = Agent(
             model="gemini-flash-latest",
@@ -81,8 +82,9 @@ operations.
         from google.adk.agents import Agent
         from google.adk.tools.mcp_tool import McpToolset
         from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
+        import os
 
-        STRIPE_SECRET_KEY = "YOUR_STRIPE_SECRET_KEY"
+        STRIPE_SECRET_KEY = os.environ["STRIPE_SECRET_KEY"]
 
         root_agent = Agent(
             model="gemini-flash-latest",
@@ -108,7 +110,7 @@ operations.
         ```typescript
         import { LlmAgent, MCPToolset } from "@google/adk";
 
-        const STRIPE_SECRET_KEY = "YOUR_STRIPE_SECRET_KEY";
+        const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY!;
 
         const rootAgent = new LlmAgent({
             model: "gemini-flash-latest",
@@ -142,7 +144,7 @@ operations.
         ```typescript
         import { LlmAgent, MCPToolset } from "@google/adk";
 
-        const STRIPE_SECRET_KEY = "YOUR_STRIPE_SECRET_KEY";
+        const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY!;
 
         const rootAgent = new LlmAgent({
             model: "gemini-flash-latest",
