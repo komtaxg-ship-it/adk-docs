@@ -14,13 +14,16 @@
 
 # --- Full example code demonstrating LlmAgent with Tools vs. Output Schema ---
 import json # Needed for pretty printing dicts
-import asyncio 
+import asyncio
 
 from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 from pydantic import BaseModel, Field
+
+from _shared.runner_utils import run_main
+from _shared.sample_tools import get_capital_city
 
 # --- 1. Define Constants ---
 APP_NAME = "agent_comparison_app"
@@ -42,21 +45,7 @@ class CapitalInfoOutput(BaseModel):
     # as it cannot use tools when output_schema is set.
     population_estimate: str = Field(description="An estimated population of the capital city.")
 
-# --- 3. Define the Tool (Only for the first agent) ---
-def get_capital_city(country: str) -> str:
-    """Retrieves the capital city of a given country."""
-    print(f"\n-- Tool Call: get_capital_city(country='{country}') --")
-    country_capitals = {
-        "united states": "Washington, D.C.",
-        "canada": "Ottawa",
-        "france": "Paris",
-        "japan": "Tokyo",
-    }
-    result = country_capitals.get(country.lower(), f"Sorry, I couldn't find the capital for {country}.")
-    print(f"-- Tool Result: '{result}' --")
-    return result
-
-# --- 4. Configure Agents ---
+# --- 3. Configure Agents ---
 
 # Agent 1: Uses a tool and output_key
 capital_agent_with_tool = LlmAgent(
@@ -163,4 +152,4 @@ async def main():
 # Note: In Colab, you can directly use 'await' at the top level.
 # If running this code as a standalone Python script, you'll need to use asyncio.run() or manage the event loop.
 if __name__ == "__main__":
-    asyncio.run(main())    
+    run_main(main())

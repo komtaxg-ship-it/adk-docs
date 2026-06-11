@@ -18,6 +18,7 @@ from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.adk.tools.bigquery import BigQueryCredentialsConfig
+from _shared.runner_utils import call_agent
 from google.adk.tools.bigquery import BigQueryToolset
 from google.adk.tools.bigquery.config import BigQueryToolConfig
 from google.adk.tools.bigquery.config import WriteMode
@@ -73,26 +74,12 @@ runner = Runner(
 )
 
 
-# Agent Interaction
-def call_agent(query):
-    """
-    Helper function to call the agent with a query.
-    """
-    content = types.Content(role="user", parts=[types.Part(text=query)])
-    events = runner.run(user_id=USER_ID, session_id=SESSION_ID, new_message=content)
-
-    print("USER:", query)
-    for event in events:
-        if event.is_final_response():
-            final_response = event.content.parts[0].text
-            print("AGENT:", final_response)
-
-
-call_agent("Are there any ml datasets in bigquery-public-data project?")
-call_agent("Tell me more about ml_datasets.")
-call_agent("Which all tables does it have?")
-call_agent("Tell me more about the census_adult_income table.")
-call_agent("How many rows are there per income bracket?")
+call_agent("Are there any ml datasets in bigquery-public-data project?", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
+call_agent("Tell me more about ml_datasets.", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
+call_agent("Which all tables does it have?", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
+call_agent("Tell me more about the census_adult_income table.", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
+call_agent("How many rows are there per income bracket?", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
 call_agent(
-    "What is the statistical correlation between education_num, age, and the income_bracket?"
+    "What is the statistical correlation between education_num, age, and the income_bracket?",
+    runner=runner, user_id=USER_ID, session_id=SESSION_ID,
 )

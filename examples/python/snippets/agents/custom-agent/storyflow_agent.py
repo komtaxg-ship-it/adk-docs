@@ -19,10 +19,10 @@ from typing_extensions import override
 from google.adk.agents import LlmAgent, BaseAgent, LoopAgent, SequentialAgent
 from google.adk.agents.invocation_context import InvocationContext
 from google.genai import types
-from google.adk.sessions import InMemorySessionService
-from google.adk.runners import Runner
 from google.adk.events import Event
 from pydantic import BaseModel, Field
+
+from _shared.runner_utils import setup_session_and_runner
 
 # --- Constants ---
 APP_NAME = "story_app"
@@ -228,16 +228,16 @@ story_flow_agent = StoryFlowAgent(
 INITIAL_STATE = {"topic": "a brave kitten exploring a haunted house"}
 
 # --- Setup Runner and Session ---
-async def setup_session_and_runner():
-    session_service = InMemorySessionService()
-    session = await session_service.create_session(app_name=APP_NAME, user_id=USER_ID, session_id=SESSION_ID, state=INITIAL_STATE)
-    logger.info(f"Initial session state: {session.state}")
-    runner = Runner(
-        agent=story_flow_agent, # Pass the custom orchestrator agent
+async def setup_story_session_and_runner():
+    session, runner = await setup_session_and_runner(
+        agent=story_flow_agent,
         app_name=APP_NAME,
-        session_service=session_service
+        user_id=USER_ID,
+        session_id=SESSION_ID,
+        state=INITIAL_STATE,
     )
-    return session_service, runner
+    logger.info(f"Initial session state: {session.state}")
+    return runner.session_service, runner
 
 # --- Function to Interact with the Agent ---
 async def call_agent_async(user_input_topic: str):
@@ -246,7 +246,7 @@ async def call_agent_async(user_input_topic: str):
     and runs the workflow.
     """
 
-    session_service, runner = await setup_session_and_runner()
+    session_service, runner = await setup_story_session_and_runner()
 
     current_session = session_service.sessions[APP_NAME][USER_ID][SESSION_ID]
     current_session.state["topic"] = user_input_topic
