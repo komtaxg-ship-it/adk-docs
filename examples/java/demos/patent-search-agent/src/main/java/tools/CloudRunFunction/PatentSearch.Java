@@ -48,7 +48,8 @@ public class PatentSearch implements HttpFunction {
     JsonArray jsonArray = new JsonArray(); // Create a JSON array
      try (Connection connection = dataSource.getConnection()) {
        //Retrieve Vector Search by text (converted to embeddings) using "Cosine Similarity" method
-      try (PreparedStatement statement = connection.prepareStatement("SELECT id || ' - ' || title as title, abstract FROM patents_data ORDER BY abstract_embeddings <=> embedding('text-embedding-005', '" + searchText + "' )::vector LIMIT 10")) {
+      try (PreparedStatement statement = connection.prepareStatement("SELECT id || ' - ' || title as title, abstract FROM patents_data ORDER BY abstract_embeddings <=> embedding('text-embedding-005', ? )::vector LIMIT 10")) {
+        statement.setString(1, searchText);
         ResultSet resultSet = statement.executeQuery();
         while (resultSet.next()) {
             String title = resultSet.getString("title");
@@ -63,17 +64,19 @@ public class PatentSearch implements HttpFunction {
 public  HikariDataSource AlloyDbJdbcConnector() {
    HikariDataSource dataSource;
 
-   String ALLOYDB_DB = "postgres";
-   String ALLOYDB_USER = "postgres";
-   String ALLOYDB_PASS = "alloydb";
-   String ALLOYDB_INSTANCE_NAME = "projects/**********/locations/us-central1/clusters/vector-cluster/instances/vector-instance";
-  //Replace YOUR_PROJECT_ID, YOUR_CLUSTER, YOUR_INSTANCE with your actual values
+   String ALLOYDB_DB = System.getenv().getOrDefault("ALLOYDB_DB", "postgres");
+   String ALLOYDB_USER = System.getenv().getOrDefault("ALLOYDB_USER", "postgres");
+   String ALLOYDB_PASS = System.getenv("ALLOYDB_PASS");
+   String ALLOYDB_INSTANCE_NAME = System.getenv("ALLOYDB_INSTANCE_NAME");
+  //Set these environment variables before running:
+  //  ALLOYDB_PASS, ALLOYDB_INSTANCE_NAME
+  //  (Optional) ALLOYDB_DB, ALLOYDB_USER
   
    HikariConfig config = new HikariConfig();
 
     config.setJdbcUrl(String.format("jdbc:postgresql:///%s", ALLOYDB_DB));
-    config.setUsername(ALLOYDB_USER); // e.g., "postgres"
-    config.setPassword(ALLOYDB_PASS); // e.g., "secret-password"
+    config.setUsername(ALLOYDB_USER);
+    config.setPassword(ALLOYDB_PASS);
     config.addDataSourceProperty("socketFactory", "com.google.cloud.alloydb.SocketFactory");
     // e.g., "projects/my-project/locations/us-central1/clusters/my-cluster/instances/my-instance"
     config.addDataSourceProperty("alloydbInstanceName", ALLOYDB_INSTANCE_NAME);

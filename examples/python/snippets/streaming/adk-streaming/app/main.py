@@ -133,9 +133,11 @@ async def agent_to_client_sse(live_events):
 
 app = FastAPI()
 
+ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "http://localhost:8000").split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -188,8 +190,6 @@ async def sse_endpoint(user_id: int, is_audio: str = "false"):
         headers={
             "Cache-Control": "no-cache",
             "Connection": "keep-alive",
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Headers": "Cache-Control"
         }
     )
 
@@ -205,10 +205,12 @@ async def send_message_endpoint(user_id: int, request: Request):
     if not live_request_queue:
         return {"error": "Session not found"}
 
-    # Parse the message
+    # Parse and validate the message
     message = await request.json()
-    mime_type = message["mime_type"]
-    data = message["data"]
+    mime_type = message.get("mime_type")
+    data = message.get("data")
+    if not mime_type or not data:
+        return {"error": "Missing required fields: mime_type and data"}
 
     # Send the message to the agent
     if mime_type == "text/plain":
