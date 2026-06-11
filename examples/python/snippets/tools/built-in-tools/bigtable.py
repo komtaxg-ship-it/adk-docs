@@ -19,6 +19,7 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.adk.tools.google_tool import GoogleTool
 from google.adk.tools.bigtable import query_tool
+from _shared.runner_utils import call_agent
 from google.adk.tools.bigtable.settings import BigtableToolSettings
 from google.adk.tools.bigtable.bigtable_credentials import BigtableCredentialsConfig
 from google.adk.tools.bigtable.bigtable_toolset import BigtableToolset
@@ -122,20 +123,6 @@ runner = Runner(
 )
 
 
-# Agent Interaction
-def call_agent(query):
-    """
-    Helper function to call the agent with a query.
-    """
-    content = types.Content(role="user", parts=[types.Part(text=query)])
-    events = runner.run(user_id=USER_ID, session_id=SESSION_ID, new_message=content)
-
-    print("USER:", query)
-    for event in events:
-        if event.is_final_response():
-            final_response = event.content.parts[0].text
-            print("AGENT:", final_response)
-
 # Replace the bigtable instance and table names below with your own.
-call_agent("List all tables in projects/<PROJECT_ID>/instances/<INSTANCE_ID>")
-call_agent("List the top 5 rows in <TABLE_NAME>")
+call_agent("List all tables in projects/<PROJECT_ID>/instances/<INSTANCE_ID>", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
+call_agent("List the top 5 rows in <TABLE_NAME>", runner=runner, user_id=USER_ID, session_id=SESSION_ID)

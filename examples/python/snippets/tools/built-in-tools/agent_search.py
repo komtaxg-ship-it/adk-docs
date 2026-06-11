@@ -20,6 +20,8 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 from google.adk.tools import VertexAiSearchTool
 
+from _shared.runner_utils import run_main
+
 # Replace with your Agent Search Datastore ID, and respective region (e.g. us-central1 or global).
 # Format: projects/<PROJECT_ID>/locations/<REGION>/collections/default_collection/dataStores/<DATASTORE_ID>
 DATASTORE_PATH = "DATASTORE_PATH_HERE"
@@ -104,15 +106,4 @@ async def run_vsearch_example():
 
 
 # Execute the example
-# await run_vsearch_example()
-
-# Running locally due to potential colab asyncio issues with multiple awaits
-try:
-    asyncio.run(run_vsearch_example())
-except RuntimeError as e:
-    if "cannot be called from a running event loop" in str(e):
-        print(
-            "Skipping execution in running event loop (like Colab/Jupyter). Run locally."
-        )
-    else:
-        raise e
+run_main(run_vsearch_example())

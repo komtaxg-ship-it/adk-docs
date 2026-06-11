@@ -18,6 +18,7 @@ from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.adk.tools.data_agent.config import DataAgentToolConfig
+from _shared.runner_utils import call_agent
 from google.adk.tools.data_agent.credentials import DataAgentCredentialsConfig
 from google.adk.tools.data_agent.data_agent_toolset import DataAgentToolset
 from google.genai import types
@@ -77,26 +78,11 @@ runner = Runner(
 )
 
 
-# Agent Interaction
-def call_agent(query):
-    """
-    Helper function to call the agent with a query.
-    """
-    content = types.Content(role="user", parts=[types.Part(text=query)])
-    events = runner.run(user_id=USER_ID, session_id=SESSION_ID, new_message=content)
-
-    print("USER:", query)
-    for event in events:
-        if event.is_final_response():
-            final_response = event.content.parts[0].text
-            print("AGENT:", final_response)
-
-
-call_agent("List accessible data agents in project <PROJECT_ID>.")
-call_agent("Get information about <DATA_AGENT_NAME>.")
+call_agent("List accessible data agents in project <PROJECT_ID>.", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
+call_agent("Get information about <DATA_AGENT_NAME>.", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
 # The data agent in this example is configured with the BigQuery table:
 # `bigquery-public-data.san_francisco.street_trees`
-call_agent("Ask <DATA_AGENT_NAME> to count the rows in the table.")
-call_agent("What are the columns in the table?")
-call_agent("What are the top 5 tree species?")
-call_agent("For those species, what is the distribution of legal status?")
+call_agent("Ask <DATA_AGENT_NAME> to count the rows in the table.", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
+call_agent("What are the columns in the table?", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
+call_agent("What are the top 5 tree species?", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
+call_agent("For those species, what is the distribution of legal status?", runner=runner, user_id=USER_ID, session_id=SESSION_ID)

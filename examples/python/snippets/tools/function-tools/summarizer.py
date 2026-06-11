@@ -13,10 +13,9 @@
 # limitations under the License.
 
 from google.adk.agents import Agent
-from google.adk.runners import Runner
-from google.adk.sessions import InMemorySessionService
 from google.adk.tools.agent_tool import AgentTool
-from google.genai import types
+
+from _shared.runner_utils import call_agent_async
 
 APP_NAME="summary_agent"
 USER_ID="user1234"
@@ -36,24 +35,6 @@ root_agent = Agent(
     tools=[AgentTool(agent=summary_agent, skip_summarization=True)]
 )
 
-# Session and Runner
-async def setup_session_and_runner():
-    session_service = InMemorySessionService()
-    session = await session_service.create_session(app_name=APP_NAME, user_id=USER_ID, session_id=SESSION_ID)
-    runner = Runner(agent=root_agent, app_name=APP_NAME, session_service=session_service)
-    return session, runner
-
-
-# Agent Interaction
-async def call_agent_async(query):
-    content = types.Content(role='user', parts=[types.Part(text=query)])
-    session, runner = await setup_session_and_runner()
-    events = runner.run_async(user_id=USER_ID, session_id=SESSION_ID, new_message=content)
-
-    async for event in events:
-        if event.is_final_response():
-            final_response = event.content.parts[0].text
-            print("Agent Response: ", final_response)
 
 
 long_text = """Quantum computing represents a fundamentally different approach to computation, 
@@ -68,4 +49,10 @@ faster than even the most powerful classical supercomputers could ever achieve, 
 
 # Note: In Colab, you can directly use 'await' at the top level.
 # If running this code as a standalone Python script, you'll need to use asyncio.run() or manage the event loop.
-await call_agent_async(long_text)
+await call_agent_async(
+    query=long_text,
+    agent=root_agent,
+    app_name=APP_NAME,
+    user_id=USER_ID,
+    session_id=SESSION_ID,
+)

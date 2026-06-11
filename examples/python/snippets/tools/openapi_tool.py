@@ -17,9 +17,9 @@ import uuid # For unique session IDs
 from dotenv import load_dotenv
 
 from google.adk.agents import LlmAgent
-from google.adk.runners import Runner
-from google.adk.sessions import InMemorySessionService
 from google.genai import types
+
+from _shared.runner_utils import setup_session_and_runner, run_main
 
 # --- OpenAPI Tool Imports ---
 from google.adk.tools.openapi_tool.openapi_spec_parser.openapi_toolset import OpenAPIToolset
@@ -158,14 +158,9 @@ root_agent = LlmAgent(
 )
 
 # --- Session and Runner Setup ---
-async def setup_session_and_runner():
-    session_service_openapi = InMemorySessionService()
-    runner_openapi = Runner(
+async def setup_runner():
+    _, runner_openapi = await setup_session_and_runner(
         agent=root_agent,
-        app_name=APP_NAME_OPENAPI,
-        session_service=session_service_openapi,
-    )
-    await session_service_openapi.create_session(
         app_name=APP_NAME_OPENAPI,
         user_id=USER_ID_OPENAPI,
         session_id=SESSION_ID_OPENAPI,
@@ -206,7 +201,7 @@ async def call_openapi_agent_async(query, runner_openapi):
 
 # --- Run Examples ---
 async def run_openapi_example():
-    runner_openapi = await setup_session_and_runner()
+    runner_openapi = await setup_runner()
 
     # Trigger listPets
     await call_openapi_agent_async("Show me the pets available.", runner_openapi)
@@ -218,15 +213,5 @@ async def run_openapi_example():
 # --- Execute ---
 if __name__ == "__main__":
     print("Executing OpenAPI example...")
-    # Use asyncio.run() for top-level execution
-    try:
-        asyncio.run(run_openapi_example())
-    except RuntimeError as e:
-        if "cannot be called from a running event loop" in str(e):
-            print("Info: Cannot run asyncio.run from a running event loop (e.g., Jupyter/Colab).")
-            # If in Jupyter/Colab, you might need to run like this:
-            # await run_openapi_example()
-        else:
-            raise e
+    run_main(run_openapi_example())
     print("OpenAPI example finished.")
-    

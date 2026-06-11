@@ -16,10 +16,10 @@ import asyncio
 from typing import Any
 from google.adk.agents import Agent
 from google.adk.events import Event
-from google.adk.runners import Runner
 from google.adk.tools import LongRunningFunctionTool
-from google.adk.sessions import InMemorySessionService
 from google.genai import types
+
+from _shared.runner_utils import setup_session_and_runner
 
 # --8<-- [start:define_long_running_function]
 
@@ -65,13 +65,6 @@ APP_NAME = "human_in_the_loop"
 USER_ID = "1234"
 SESSION_ID = "session1234"
 
-# Session and Runner
-async def setup_session_and_runner():
-    session_service = InMemorySessionService()
-    session = await session_service.create_session(app_name=APP_NAME, user_id=USER_ID, session_id=SESSION_ID)
-    runner = Runner(agent=file_processor_agent, app_name=APP_NAME, session_service=session_service)
-    return session, runner
-
 # --8<-- [start: call_reimbursement_tool]
 
 # Agent Interaction
@@ -103,7 +96,12 @@ async def call_agent_async(query):
                 return part.function_response
 
     content = types.Content(role='user', parts=[types.Part(text=query)])
-    session, runner = await setup_session_and_runner()
+    session, runner = await setup_session_and_runner(
+        agent=file_processor_agent,
+        app_name=APP_NAME,
+        user_id=USER_ID,
+        session_id=SESSION_ID,
+    )
 
     print("\nRunning agent...")
     events_async = runner.run_async(

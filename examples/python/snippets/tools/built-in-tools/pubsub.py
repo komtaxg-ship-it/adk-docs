@@ -19,6 +19,7 @@ from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.adk.tools.pubsub.config import PubSubToolConfig
+from _shared.runner_utils import call_agent
 from google.adk.tools.pubsub.pubsub_credentials import PubSubCredentialsConfig
 from google.adk.tools.pubsub.pubsub_toolset import PubSubToolset
 from google.genai import types
@@ -75,20 +76,5 @@ runner = Runner(
 )
 
 
-# Agent Interaction
-def call_agent(query):
-    """
-    Helper function to call the agent with a query.
-    """
-    content = types.Content(role="user", parts=[types.Part(text=query)])
-    events = runner.run(user_id=USER_ID, session_id=SESSION_ID, new_message=content)
-
-    print("USER:", query)
-    for event in events:
-        if event.is_final_response():
-            final_response = event.content.parts[0].text
-            print("AGENT:", final_response)
-
-
-call_agent("publish 'Hello World' to 'my-topic'")
-call_agent("pull messages from 'my-subscription'")
+call_agent("publish 'Hello World' to 'my-topic'", runner=runner, user_id=USER_ID, session_id=SESSION_ID)
+call_agent("pull messages from 'my-subscription'", runner=runner, user_id=USER_ID, session_id=SESSION_ID)

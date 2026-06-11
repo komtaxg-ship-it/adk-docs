@@ -19,6 +19,8 @@ from google.adk.sessions import InMemorySessionService
 from google.adk.code_executors import BuiltInCodeExecutor
 from google.genai import types
 
+from _shared.runner_utils import run_main
+
 AGENT_NAME = "calculator_agent"
 APP_NAME = "calculator"
 USER_ID = "user1234"
@@ -104,14 +106,4 @@ async def main():
 
 
 # Execute the main async function
-try:
-    asyncio.run(main())
-except RuntimeError as e:
-    # Handle specific error when running asyncio.run in an already running loop (like Jupyter/Colab)
-    if "cannot be called from a running event loop" in str(e):
-        print("\nRunning in an existing event loop (like Colab/Jupyter).")
-        print("Please run `await main()` in a notebook cell instead.")
-        # If in an interactive environment like a notebook, you might need to run:
-        # await main()
-    else:
-        raise e  # Re-raise other runtime errors
+run_main(main())
