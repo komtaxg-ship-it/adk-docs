@@ -170,6 +170,13 @@ async def agent_to_client_messaging(websocket, live_events):
         print("Client disconnected from agent_to_client_messaging")
     except Exception as e:
         print(f"Error in agent_to_client_messaging: {e}")
+        # Notify client of the error before the connection closes
+        try:
+            error_message = {"error": f"Agent streaming error: {e}"}
+            await websocket.send_text(json.dumps(error_message))
+        except Exception:
+            pass
+        raise
 
 
 async def client_to_agent_messaging(websocket, live_request_queue):
@@ -177,9 +184,21 @@ async def client_to_agent_messaging(websocket, live_request_queue):
     try:
         while True:
             message_json = await websocket.receive_text()
-            message = json.loads(message_json)
-            mime_type = message["mime_type"]
-            data = message["data"]
+            try:
+                message = json.loads(message_json)
+            except json.JSONDecodeError as e:
+                print(f"Invalid JSON from client: {e}")
+                error_message = {"error": f"Invalid message format: {e}"}
+                await websocket.send_text(json.dumps(error_message))
+                continue
+
+            mime_type = message.get("mime_type")
+            data = message.get("data")
+
+            if not mime_type or data is None:
+                error_message = {"error": "Message must include 'mime_type' and 'data' fields"}
+                await websocket.send_text(json.dumps(error_message))
+                continue
 
             if mime_type == "text/plain":
                 # send_content() sends text in "turn-by-turn mode"
@@ -194,11 +213,13 @@ async def client_to_agent_messaging(websocket, live_request_queue):
                 decoded_data = base64.b64decode(data)
                 live_request_queue.send_realtime(Blob(data=decoded_data, mime_type=mime_type))
             else:
-                raise ValueError(f"Mime type not supported: {mime_type}")
+                error_message = {"error": f"Unsupported mime type: {mime_type}"}
+                await websocket.send_text(json.dumps(error_message))
     except WebSocketDisconnect:
         print("Client disconnected from client_to_agent_messaging")
     except Exception as e:
         print(f"Error in client_to_agent_messaging: {e}")
+        raise
 
 
 #
@@ -244,6 +265,14 @@ async def websocket_endpoint(websocket: WebSocket, user_id: int, is_audio: str):
         # Wait for either task to complete (connection close or error)
         tasks = [agent_to_client_task, client_to_agent_task]
         done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_EXCEPTION)
+
+        # Cancel any still-running tasks to prevent resource leaks
+        for task in pending:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
 
         # Check for errors in completed tasks
         for task in done:

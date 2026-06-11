@@ -40,8 +40,25 @@ function connectSSE() {
   // Handle incoming messages
   eventSource.onmessage = function (event) {
     // Parse the incoming message
-    const message_from_server = JSON.parse(event.data);
+    let message_from_server;
+    try {
+      message_from_server = JSON.parse(event.data);
+    } catch (e) {
+      console.error("Failed to parse server message:", e);
+      return;
+    }
     console.log("[AGENT TO CLIENT] ", message_from_server);
+
+    // Handle error messages from server
+    if (message_from_server.error) {
+      console.error("Server error:", message_from_server.error);
+      const errorP = document.createElement("p");
+      errorP.style.color = "red";
+      errorP.textContent = "[Error] " + message_from_server.error;
+      messagesDiv.appendChild(errorP);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      return;
+    }
 
     // Check if the turn is complete
     // if turn complete, add new message

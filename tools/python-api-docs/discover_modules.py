@@ -97,7 +97,11 @@ def discover_modules():
 
     # Walk namespace subpackages that pkgutil.walk_packages misses
     for ns in NAMESPACE_SUBPACKAGES:
-        mod = importlib.import_module(ns)
+        try:
+            mod = importlib.import_module(ns)
+        except ImportError as e:
+            print(f"WARNING: Could not import namespace subpackage '{ns}': {e}", file=sys.stderr)
+            continue
         modules.extend(_collect_modules(mod.__path__, mod.__name__ + "."))
 
     modules.sort()
@@ -138,6 +142,10 @@ def main():
     output_path = sys.argv[1]
 
     modules = discover_modules()
+
+    if not modules:
+        print("ERROR: No modules discovered. Check that google.adk is installed.", file=sys.stderr)
+        sys.exit(1)
 
     print(f"Discovered {len(modules)} modules:")
     for m in modules:

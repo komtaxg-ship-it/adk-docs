@@ -12,7 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import logging
 import os
+
+logger = logging.getLogger(__name__)
 
 
 def load_instruction_from_file(
@@ -20,14 +23,13 @@ def load_instruction_from_file(
 ) -> str:
     """Reads instruction text from a file relative to this script."""
     instruction = default_instruction
+    filepath = os.path.join(os.path.dirname(__file__), filename)
     try:
-        # Construct path relative to the current script file (__file__)
-        filepath = os.path.join(os.path.dirname(__file__), filename)
         with open(filepath, "r", encoding="utf-8") as f:
             instruction = f.read()
-        print(f"Successfully loaded instruction from {filename}")
+        logger.info(f"Successfully loaded instruction from {filename}")
     except FileNotFoundError:
-        print(f"WARNING: Instruction file not found: {filepath}. Using default.")
-    except Exception as e:
-        print(f"ERROR loading instruction file {filepath}: {e}. Using default.")
+        logger.warning(f"Instruction file not found: {filepath}. Using default.")
+    except OSError as e:
+        logger.error(f"Could not read instruction file {filepath}: {e}. Using default.")
     return instruction

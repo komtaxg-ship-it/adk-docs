@@ -58,7 +58,7 @@ def skip_pydantic_init(app, what, name, obj, options, lines):
           lines.clear()
           lines.append('')
     except TypeError:
-      logging.info('  obj is not a class-like object (pydantic_model)')
+      logging.debug(f'  Skipping non-class object for pydantic_model: {name} (type={type(obj).__name__})')
   elif what == 'method' and name == '__init__':
     # This is likely not necessary, but keep it for robustness
     try:
@@ -69,7 +69,7 @@ def skip_pydantic_init(app, what, name, obj, options, lines):
         lines.clear()
         lines.append('')
     except TypeError:
-      logging.info('  obj is not a class-like object (method)')
+      logging.debug(f'  Skipping non-class object for __init__ method: {name} (type={type(obj).__name__})')
 
 
 def setup(app):

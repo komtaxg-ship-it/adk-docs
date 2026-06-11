@@ -49,6 +49,11 @@ def define_env(env):
 
             try:
                 content = file_path.read_text(encoding='utf-8')
+            except OSError as e:
+                log.warning(f"Could not read {file_path}: {e}")
+                continue
+
+            try:
                 # Simple frontmatter extraction
                 if content.startswith('---'):
                     parts = content.split('---', 2)
@@ -58,7 +63,11 @@ def define_env(env):
                         frontmatter = {}
                 else:
                     frontmatter = {}
+            except yaml.YAMLError as e:
+                log.warning(f"Invalid YAML frontmatter in {file_path}: {e}")
+                frontmatter = {}
 
+            try:
                 # Get metadata
                 title = frontmatter.get('catalog_title', frontmatter.get('title'))
                 # If title not in frontmatter, try to find first H1
@@ -102,7 +111,7 @@ def define_env(env):
                 })
 
             except Exception as e:
-                log.warning(f"Error processing {file_path}: {e}")
+                log.warning(f"Error processing metadata for {file_path}: {e}")
 
         # Sort tags alphabetically
         sorted_tags = sorted(list(all_tags))

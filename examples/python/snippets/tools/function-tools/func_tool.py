@@ -24,7 +24,7 @@ APP_NAME = "stock_app"
 USER_ID = "1234"
 SESSION_ID = "session1234"
 
-def get_stock_price(symbol: str):
+def get_stock_price(symbol: str) -> dict:
     """
     Retrieves the current stock price for a given symbol.
 
@@ -32,19 +32,18 @@ def get_stock_price(symbol: str):
         symbol (str): The stock symbol (e.g., "AAPL", "GOOG").
 
     Returns:
-        float: The current stock price, or None if an error occurs.
+        dict: A dictionary with 'status' and either 'price' or 'error_message'.
     """
     try:
         stock = yf.Ticker(symbol)
         historical_data = stock.history(period="1d")
         if not historical_data.empty:
             current_price = historical_data['Close'].iloc[-1]
-            return current_price
+            return {"status": "success", "symbol": symbol, "price": current_price}
         else:
-            return None
+            return {"status": "error", "error_message": f"No trading data found for symbol '{symbol}'. It may be an invalid ticker."}
     except Exception as e:
-        print(f"Error retrieving stock price for {symbol}: {e}")
-        return None
+        return {"status": "error", "error_message": f"Failed to retrieve stock price for '{symbol}': {e}"}
 
 
 stock_price_agent = Agent(

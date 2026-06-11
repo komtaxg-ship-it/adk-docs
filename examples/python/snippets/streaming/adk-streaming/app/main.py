@@ -33,7 +33,7 @@ from google.genai import types
 
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from google_search_agent.agent import root_agent
@@ -179,6 +179,8 @@ async def sse_endpoint(user_id: int, is_audio: str = "false"):
                 yield data
         except Exception as e:
             print(f"Error in SSE stream: {e}")
+            error_message = {"error": f"Stream error: {e}"}
+            yield f"data: {json.dumps(error_message)}\n\n"
         finally:
             cleanup()
 
@@ -203,12 +205,28 @@ async def send_message_endpoint(user_id: int, request: Request):
     # Get the live request queue for this user
     live_request_queue = active_sessions.get(user_id_str)
     if not live_request_queue:
-        return {"error": "Session not found"}
+        return JSONResponse(
+            status_code=404,
+            content={"error": f"No active session for user {user_id}"}
+        )
 
     # Parse the message
-    message = await request.json()
-    mime_type = message["mime_type"]
-    data = message["data"]
+    try:
+        message = await request.json()
+    except Exception as e:
+        return JSONResponse(
+            status_code=400,
+            content={"error": f"Invalid JSON body: {e}"}
+        )
+
+    mime_type = message.get("mime_type")
+    data = message.get("data")
+
+    if not mime_type or data is None:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "Message must include 'mime_type' and 'data' fields"}
+        )
 
     # Send the message to the agent
     if mime_type == "text/plain":
@@ -220,6 +238,9 @@ async def send_message_endpoint(user_id: int, request: Request):
         live_request_queue.send_realtime(Blob(data=decoded_data, mime_type=mime_type))
         print(f"[CLIENT TO AGENT]: audio/pcm: {len(decoded_data)} bytes")
     else:
-        return {"error": f"Mime type not supported: {mime_type}"}
+        return JSONResponse(
+            status_code=400,
+            content={"error": f"Unsupported mime type: {mime_type}"}
+        )
 
     return {"status": "sent"}
