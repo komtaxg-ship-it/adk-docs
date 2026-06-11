@@ -94,6 +94,8 @@ async def call_agent_async(query):
 
     except Exception as e:
         print(f"ERROR during agent run: {e}")
+        import traceback
+        traceback.print_exc()
     print("-" * 30)
 
 

@@ -88,6 +88,8 @@ async def call_vsearch_agent_async(query):
 
     except Exception as e:
         print(f"An error occurred: {e}")
+        import traceback
+        traceback.print_exc()
         print(
             "Ensure your datastore ID is correct and the service account has permissions."
         )
